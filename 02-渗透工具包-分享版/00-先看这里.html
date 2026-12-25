@@ -1,0 +1,170 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>00-先看这里</title><style>
+body{max-width:980px;margin:0 auto;padding:32px 24px 80px;font-family:"Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;line-height:1.75;color:#1f2430;background:#fff}
+h1{border-bottom:3px solid #1f6feb;padding-bottom:10px;font-size:27px}
+h2{margin-top:36px;border-bottom:1px solid #e3e8f0;padding-bottom:6px;color:#16305e}
+h3{margin-top:24px;color:#22508f}
+code{background:#f3f5f9;border-radius:4px;padding:1px 5px;font-family:Consolas,monospace;font-size:.92em;color:#b3315c}
+pre{background:#1f2430;color:#dfe6f2;padding:14px 16px;border-radius:8px;overflow-x:auto;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.95em}
+th,td{border:1px solid #dbe2ec;padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#f1f5fb} tr:nth-child(even) td{background:#fafcff}
+blockquote{border-left:4px solid #1f6feb;margin:14px 0;padding:6px 16px;background:#f5f8ff;color:#334}
+a{color:#1f6feb} hr{border:none;border-top:1px solid #e3e8f0;margin:28px 0}
+</style></head><body><h1 id="_1">渗透工具包（分享版）</h1>
+<blockquote>
+<p>这是一个<strong>可复制的环境</strong>，不是一个 20 GB 的虚拟盘。
+对着 <code>01-一键安装.sh</code> 跑一遍，你的电脑上就会出现和原机器一模一样的一整套工具 + 4 个靶场。</p>
+</blockquote>
+<hr />
+<h2 id="_2">包里有什么</h2>
+<table>
+<thead>
+<tr>
+<th>文件 / 目录</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>00-先看这里.md</code></td>
+<td>本文件：3 分钟上手</td>
+</tr>
+<tr>
+<td><code>01-一键安装.sh</code></td>
+<td><strong>核心</strong>：一条命令装好 23 个渗透工具 + 爬虫栈 + 4 个靶场</td>
+</tr>
+<tr>
+<td><code>02-完整工具手册.html</code> / <code>.md</code></td>
+<td>6 万字级手册：每个工具的实战命令、流水线示例、故障排查、法律边界</td>
+</tr>
+<tr>
+<td><code>03-靶场/</code></td>
+<td>一个小型 PHP 靶场源码（SQLi / XSS / 路径穿越 / .git 泄露 / 备份文件），本地直接跑</td>
+</tr>
+<tr>
+<td><code>04-脚本源/</code></td>
+<td>上面那套环境的全部脚本（安装分步、靶场管理、REA 文件分析器）</td>
+</tr>
+<tr>
+<td><code>05-工具清单与官方地址.md</code></td>
+<td>每个工具的版本、GitHub 地址、缺失时的替代方案</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="windows10-20">怎么装（Windows，10-20 分钟）</h2>
+<h3 id="1-wsl2-kali">第 1 步：装 WSL2 + Kali</h3>
+<p>在 <strong>PowerShell（管理员）</strong> 里：</p>
+<pre><code class="language-powershell">wsl --install -d kali-linux
+</code></pre>
+<p>装完重启，第一次进 Kali 会让你设用户名密码（记下来）。</p>
+<blockquote>
+<p>没装 WSL 的：先 <code>wsl --install</code> 装 WSL2 本体，再装 Kali 发行版。
+也可以用 Ubuntu：把下文的 <code>kali-linux</code> 换成 <code>Ubuntu</code>，脚本里 <code>metasploit</code> 会跳过。</p>
+</blockquote>
+<h3 id="2-d-d">第 2 步：把本文件夹放到 D 盘，例如 <code>D:\渗透工具包</code></h3>
+<h3 id="3-wsl">第 3 步：进 WSL 跑脚本</h3>
+<pre><code class="language-bash">wsl -d kali-linux                     # 进入 Kali
+cd /mnt/d/渗透工具包                  # 进到包目录（路径按你实际放的改）
+bash 01-一键安装.sh                   # 装工具 + 靶场
+bash 01-一键安装.sh --with-rea        # 想连逆向引擎一起装就加这个参数
+</code></pre>
+<p>国内网络慢的话，先换源（Kali）：</p>
+<pre><code class="language-bash">sudo sed -i 's|http://http.kali.org/kali/|https://mirrors.tuna.tsinghua.edu.cn/kali/|' /etc/apt/sources.list
+sudo apt update
+</code></pre>
+<h3 id="4">第 4 步：验证</h3>
+<pre><code class="language-bash">nmap --version &amp;&amp; sqlmap --version &amp;&amp; nuclei -version &amp;&amp; ffuf -V
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3000   # 200 = Juice Shop 起来了
+</code></pre>
+<p>Windows 浏览器直接开：</p>
+<table>
+<thead>
+<tr>
+<th>靶场</th>
+<th>地址</th>
+<th>账号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Juice Shop</td>
+<td><a href="http://127.0.0.1:3000">http://127.0.0.1:3000</a></td>
+<td>自带注册</td>
+</tr>
+<tr>
+<td>DVWA</td>
+<td><a href="http://127.0.0.1:8081">http://127.0.0.1:8081</a></td>
+<td><code>admin</code> / <code>password</code>（进去先 Create/Reset Database，难度调 Low）</td>
+</tr>
+<tr>
+<td>WebGoat</td>
+<td><a href="http://127.0.0.1:8082/WebGoat/login">http://127.0.0.1:8082/WebGoat/login</a></td>
+<td>注册新账号</td>
+</tr>
+<tr>
+<td>自带小靶场</td>
+<td><a href="http://127.0.0.1:8099">http://127.0.0.1:8099</a></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_3">靶场跑了什么、为什么</h2>
+<p>4 个靶场都是<strong>故意留洞</strong>的应用，专供练习：</p>
+<ul>
+<li><strong>Juice Shop</strong>：现代 SPA，100+ 漏洞（SQLi、XSS、越权、JWT、文件上传…），自带排行榜。</li>
+<li><strong>DVWA</strong>：老牌 PHP 靶场，Low/Medium/High 三档难度，适合学前后的差别。</li>
+<li><strong>WebGoat</strong>：一个 lesson 一个漏洞，从注入讲到反序列化。</li>
+<li><strong>自带小靶场</strong>：<code>03-靶场/labapp.py</code>，单文件，含 SQLi（<code>/login</code>）、XSS（<code>/search</code>）、路径穿越（<code>/item</code>）、<code>.git</code> 泄露、<code>/backup.sql</code>、未授权 <code>/admin</code>。跑法：</li>
+</ul>
+<pre><code class="language-bash">cd 03-靶场 &amp;&amp; python3 labapp.py        # 监听 127.0.0.1:8099
+</code></pre>
+<blockquote>
+<p>所有靶场都只监听 <code>127.0.0.1</code>，不对局域网开放。它们是真的有洞，别把端口映射出去。</p>
+</blockquote>
+<hr />
+<h2 id="_4">常见问题</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>解决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>apt</code> 卡在 0%</td>
+<td>换清华/阿里源（见第 3 步）</td>
+</tr>
+<tr>
+<td>nuclei 模板下不来</td>
+<td>脚本会自动走 <code>gh-proxy.com</code> 镜像；仍失败就手动下 zip 解压到 <code>~/nuclei-templates</code></td>
+</tr>
+<tr>
+<td><code>docker pull</code> 超时</td>
+<td>脚本已写国内镜像源；再慢就 <code>docker pull docker.m.daocloud.io/xxx</code> 再 <code>tag</code></td>
+</tr>
+<tr>
+<td>浏览器打不开 3000</td>
+<td>WSL2 里服务必须监听 <code>0.0.0.0</code> 或 <code>127.0.0.1</code>；Windows 侧同样用 <code>127.0.0.1</code></td>
+</tr>
+<tr>
+<td>内存吃紧</td>
+<td><code>wsl --shutdown</code> 关掉；或在 <code>%USERPROFILE%\.wslconfig</code> 里写 <code>memory=6GB</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_5">边界（务必看）</h2>
+<ul>
+<li>这套工具<strong>只用</strong>于：本机靶场、你自己买的云主机、CTF 平台、有书面授权的目标。</li>
+<li>打别人的站点、学校教务、学习通、考试平台 —— 未经授权就是违法，工具再强也改变不了这一点。</li>
+<li>挖到真实漏洞：走厂商 SRC / CNVD / 补天提交，停在"证明存在"，不要继续取数据。</li>
+<li>别把靶场端口暴露到公网，也别在靶场里用自己的真实密码。</li>
+</ul>
+<hr />
+<h2 id="_6">版本信息</h2>
+<p>原环境：Kali GNU/Linux Rolling（WSL2），内核 6.6，23 个核心工具，14727 个 nuclei 模板，334 个 vulhub 环境，SecLists 1.9 GB。</p>
+<p>详细版本表见 <code>05-工具清单与官方地址.md</code>，用法见 <code>02-完整工具手册.html</code>。</p></body></html>

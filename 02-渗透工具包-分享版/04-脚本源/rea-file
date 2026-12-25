@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# 分析 Windows 上的一个文件（REA 跑在虚拟机里，本机不需要装任何东西）
+# 用法: rea-file <Windows路径或WSL路径> [deep]
+set -u
+if [ $# -lt 1 ]; then
+  echo "用法: rea-file <路径> [deep]"
+  exit 1
+fi
+raw="$1"
+mode="${2:-}"
+
+# 统一成 WSL 路径：D:\x\y -> /mnt/d/x/y
+if printf '%s' "$raw" | grep -q ':'; then
+  w=$(printf '%s' "$raw" | tr '\\' '/' | sed -E 's|^([A-Za-z]):|/mnt/\L\1|')
+elif [ -e "$raw" ]; then
+  w="$raw"
+else
+  w=$(printf '%s' "$raw" | sed -E 's|^/([a-z])/|/mnt/\1/|')
+fi
+
+if [ ! -f "$w" ]; then
+  echo "找不到文件: $w"
+  exit 2
+fi
+
+dir=$(dirname "$w")
+base=$(basename "$w")
+report="$dir/${base}.rea报告.md"
+
+cd /tmp || exit 3
+
+if [ "$mode" = "deep" ]; then
+  echo "== REA 深度分析（Ghidra 反编译，首次 1-5 分钟）=="
+  rea analyze "$w" 2>&1 | tee "$report"
+else
+  echo "== REA 格式/结构分析 =="
+  rea inspect-artifact "$w" --format md 2>&1 | tee "$report"
+fi
+
+echo
+if [ -s "$report" ]; then
+  echo "报告已写回: $dir/${base}.rea报告.md"
+else
+  rm -f "$report"
+  echo "（本次无输出，未生成报告）"
+fi

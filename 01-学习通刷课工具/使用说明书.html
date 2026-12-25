@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>超星学习通自动刷课工具 · 使用说明书</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --border: #e5e7eb;
+    --warn-bg: #fffbeb;
+    --warn-border: #f59e0b;
+    --ok-bg: #ecfdf5;
+    --ok-border: #10b981;
+    --code-bg: #111827;
+    --code-fg: #f3f4f6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 16px 56px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    line-height: 1.7;
+  }
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 36px 40px;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 26px;
+    letter-spacing: -0.01em;
+    color: #0f172a;
+  }
+  .subtitle {
+    margin: 0 0 24px;
+    color: var(--muted);
+    font-size: 14.5px;
+  }
+  h2 {
+    margin: 30px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--accent-soft);
+    font-size: 19px;
+    color: #0f172a;
+  }
+  h3 {
+    margin: 18px 0 8px;
+    font-size: 15.5px;
+    color: #1e3a8a;
+  }
+  p, li { font-size: 14.5px; }
+  .callout {
+    padding: 13px 16px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  .callout-warn {
+    background: var(--warn-bg);
+    border-left: 4px solid var(--warn-border);
+  }
+  .callout-ok {
+    background: var(--ok-bg);
+    border-left: 4px solid var(--ok-border);
+  }
+  .callout-info {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 18px;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: #f8fafc;
+    font-weight: 600;
+    color: #0f172a;
+  }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 13px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    padding: 14px 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+  }
+  .step-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .step-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: #fafcff;
+  }
+  .step-num {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .footer {
+    margin-top: 32px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>超星学习通自动刷课工具 · 使用说明书</h1>
+  <p class="subtitle">基于开源项目 <code>Samueli924/chaoxing</code> 打包的 Windows 独立版（<code>chaoxing.exe</code>），免装 Python，解压即用。</p>
+
+  <div class="callout callout-warn">
+    <strong>必看提醒：</strong>请先把压缩包<strong>完整解压</strong>到普通文件夹（例如 <code>D:\学习通刷课工具</code>），<strong>不要</strong>在压缩包预览窗口里直接双击运行，否则程序找不到同目录的 <code>config.ini</code>。
+  </div>
+
+  <h2>一、3 分钟快速上手</h2>
+  <div class="step-grid">
+    <div class="step-card">
+      <div class="step-num">第 1 步</div>
+      <div><strong>编辑配置</strong><br>双击 <code>4-打开配置文件.bat</code>，填入你的学习通手机号和密码，按 <code>Ctrl+S</code> 保存。</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">第 2 步</div>
+      <div><strong>双击启动</strong><br>双击 <code>1-按配置文件启动.bat</code>（或直接双击 <code>2-交互式启动</code> 手动输入账号）。</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">第 3 步</div>
+      <div><strong>选课挂机</strong><br>按黑框提示选择课程编号，保持窗口不关，程序会自动刷完视频与文档任务点。</div>
+    </div>
+  </div>
+
+  <h3>配置文件示例（<code>config.ini</code>）</h3>
+  <pre><code>[common]
+use_cookies = false
+username = 你的手机号
+password = 你的学习通密码
+course_list =
+speed = 1.5
+jobs = 4
+notopen_action = retry</code></pre>
+  <ul>
+    <li><code>course_list</code> 留空：启动后自动列出全部课程让你选；填写课程 ID（英文逗号隔开）则只刷指定课程。</li>
+    <li><code>speed</code>：视频播放倍速，默认 <code>1</code>，<strong>最高 <code>2</code></strong>，建议 <code>1.5</code> 或 <code>2</code>。</li>
+    <li><code>jobs</code>：同时进行的章节数量，默认 <code>4</code>。</li>
+  </ul>
+
+  <h2>二、文件夹里每个文件的作用</h2>
+  <table>
+    <thead>
+      <tr><th style="width: 34%;">文件名</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>chaoxing.exe</code></td><td>主程序本体（已内置全部运行环境，无需装 Python）</td></tr>
+      <tr><td><code>config.ini</code></td><td><strong>常用配置文件</strong>（填账号密码、倍速、可选题库与推送）</td></tr>
+      <tr><td><code>config_template.ini</code></td><td>原始配置模板备份，改乱了可复制覆盖还原</td></tr>
+      <tr><td><code>cookies.txt</code></td><td>Cookie 免密登录凭证文件（默认空白）</td></tr>
+      <tr><td><code>1-按配置文件启动.bat</code></td><td><strong>推荐入口</strong>：按 <code>config.ini</code> 一键启动</td></tr>
+      <tr><td><code>2-交互式启动（手动输账号）.bat</code></td><td>不改配置，直接在窗口内交互输入账号密码</td></tr>
+      <tr><td><code>3-Cookie模式启动.bat</code></td><td>使用 <code>cookies.txt</code> 免密登录运行</td></tr>
+      <tr><td><code>4-打开配置文件.bat</code></td><td>用记事本快速打开 <code>config.ini</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>三、Cookie 登录方法（账号密码登不上时用）</h2>
+  <p>如果学校开启了统一认证或验证码导致账号密码登录失败，改用浏览器 Cookie：</p>
+  <ol>
+    <li>用 Chrome / Edge 登录学习通网页版（<code>https://i.chaoxing.com</code>）。</li>
+    <li>按 <code>F12</code> 打开开发者工具 → 切到 <strong>Network（网络）</strong> → 按 <code>F5</code> 刷新页面。</li>
+    <li>点开任意一个 <code>chaoxing.com</code> 请求 → 在右侧 <strong>Request Headers</strong> 里找到 <code>Cookie:</code> 后面的一整串值并完整复制。</li>
+    <li>粘贴进本目录的 <code>cookies.txt</code> 并保存。</li>
+    <li>双击 <code>3-Cookie模式启动.bat</code> 即可运行。</li>
+  </ol>
+
+  <h2>四、可选功能：自动答题（题库 / AI 大模型）</h2>
+  <div class="callout callout-ok">
+    <strong>提示：</strong>不配置题库完全不影响正常刷视频和文档；需要章节测验自动答题时，再在 <code>config.ini</code> 的 <code>[tiku]</code> 段开启。
+  </div>
+  <table>
+    <thead>
+      <tr><th>provider 取值</th><th>支持平台</th><th>需填写的字段</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>TikuYanxi</code></td><td>言溪题库（<code>tk.enncy.cn</code>）</td><td><code>tokens</code></td></tr>
+      <tr><td><code>TikuLike</code></td><td>LIKE 知识库（<code>datam.site</code>）</td><td><code>tokens</code></td></tr>
+      <tr><td><code>TikuAdapter</code></td><td>开源聚合题库</td><td><code>url</code></td></tr>
+      <tr><td><code>SiliconFlow</code></td><td>硅基流动 AI（<code>siliconflow.cn</code>）</td><td><code>siliconflow_key</code>、<code>siliconflow_model</code></td></tr>
+      <tr><td><code>AI</code></td><td>任意 OpenAI 兼容接口（DeepSeek 等）</td><td><code>endpoint</code>（带 <code>/v1</code>）、<code>key</code>、<code>model</code></td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><code>submit = false</code>（默认推荐）：只保存答案不自动提交，自己去学习通检查后再交。</li>
+    <li><code>submit = true</code>：题库覆盖率达到 <code>cover_rate</code>（默认 <code>0.9</code>）时自动提交。</li>
+  </ul>
+
+  <h2>五、常见问题排查</h2>
+  <table>
+    <thead>
+      <tr><th style="width: 30%;">现象</th><th>解决办法</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>杀毒软件报毒或把 exe 删了</td><td>PyInstaller 打包 Python 程序的常见误报。把本文件夹加入 Windows 安全中心 / 火绒 / 360 信任区后重新解压即可。</td></tr>
+      <tr><td>双击闪退看不到提示</td><td>请用自带的 <code>.bat</code> 启动器（末尾已加暂停保留报错），或打开同目录生成的 <code>chaoxing.log</code> 查看详细日志。</td></tr>
+      <tr><td>提示 <code>LoginError: cookies 已失效</code></td><td>Cookie 已过期或为空。重新按第三节复制新 Cookie，或把 <code>use_cookies=false</code> 改用账号密码登录。</td></tr>
+      <tr><td>提示 <code>未找到tiku配置, 已忽略题库功能</code></td><td>正常提示，表示未启用题库，视频/文档会照常自动刷完。</td></tr>
+      <tr><td>闯关章节测验卡住</td><td>课程要求提交测验才能解锁下一章：配置题库并设 <code>submit=true</code>，或手动在网页提交该章测验后继续运行。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout-info">
+    <strong>隐私与边界提醒：</strong>转发给别人前请务必清空 <code>config.ini</code> 里的账号密码和 <code>cookies.txt</code>，并删除运行产生的 <code>chaoxing.log</code>。本工具仅用于辅助日常网课视频/文档学习，请勿用于正式考试。
+  </div>
+
+  <div class="footer">
+    本说明书可离线直接打开，无需联网。另附 <code>使用说明书.md</code> 文本版方便手机查看。
+  </div>
+</div>
+</body>
+</html>

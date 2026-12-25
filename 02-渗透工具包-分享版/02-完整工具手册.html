@@ -1,0 +1,857 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>02-完整工具手册</title><style>
+body{max-width:980px;margin:0 auto;padding:32px 24px 80px;font-family:"Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;line-height:1.75;color:#1f2430;background:#fff}
+h1{border-bottom:3px solid #1f6feb;padding-bottom:10px;font-size:27px}
+h2{margin-top:36px;border-bottom:1px solid #e3e8f0;padding-bottom:6px;color:#16305e}
+h3{margin-top:24px;color:#22508f}
+code{background:#f3f5f9;border-radius:4px;padding:1px 5px;font-family:Consolas,monospace;font-size:.92em;color:#b3315c}
+pre{background:#1f2430;color:#dfe6f2;padding:14px 16px;border-radius:8px;overflow-x:auto;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.95em}
+th,td{border:1px solid #dbe2ec;padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#f1f5fb} tr:nth-child(even) td{background:#fafcff}
+blockquote{border-left:4px solid #1f6feb;margin:14px 0;padding:6px 16px;background:#f5f8ff;color:#334}
+a{color:#1f6feb} hr{border:none;border-top:1px solid #e3e8f0;margin:28px 0}
+</style></head><body><h1 id="wsl2-kali">安全工具箱 · 总说明书（WSL2 Kali 虚拟机版）</h1>
+<blockquote>
+<p>更新：2026-12-10
+<strong>一句话</strong>：所有可能有风险、占端口、吃杀软、体积大的东西，全部收进一台独立的 Kali 虚拟机；
+Windows 本机只剩一个虚拟磁盘文件（<code>D:\ai\vm\secvm\ext4.vhdx</code>）和一条 WSL 注册项。
+不用了执行 <code>wsl --unregister kali-linux</code> 就彻底消失，Windows 立刻回到装之前的样子。</p>
+</blockquote>
+<hr />
+<h2 id="_1">一、一页看懂</h2>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>答案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>东西在哪</td>
+<td><code>D:\ai\vm\secvm\ext4.vhdx</code>（虚拟机磁盘，现约 19 GB），发行版名 <code>kali-linux</code></td>
+</tr>
+<tr>
+<td>怎么进去</td>
+<td>双击 <code>D:\ai\vm\工具菜单.cmd</code> → 按 1；或直接 <code>wsl -d kali-linux</code></td>
+</tr>
+<tr>
+<td>里面什么身份</td>
+<td><code>root</code>，无密码（靶场用实验机，别放真实账号密码）</td>
+</tr>
+<tr>
+<td>怎么关</td>
+<td>菜单按 8，或 <code>wsl --shutdown</code>（关窗口只关终端，不停服务）</td>
+</tr>
+<tr>
+<td>怎么彻底删</td>
+<td>双击 <code>卸载虚拟机.cmd</code>（输 YES），或 <code>wsl --unregister kali-linux</code></td>
+</tr>
+<tr>
+<td>会不会影响 Windows</td>
+<td>不会：没改 PATH、没装 Windows 服务/驱动、没动你原有的 <code>Ubuntu-22.04</code></td>
+</tr>
+<tr>
+<td>怎么换文件</td>
+<td>虚拟机里直接读 <code>/mnt/d</code>、<code>/mnt/c</code></td>
+</tr>
+<tr>
+<td>端口通不通</td>
+<td>通：虚拟机里监听 127.0.0.1 的服务，Windows 浏览器用同一个 <code>127.0.0.1</code> 就能开（已实测）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="daivm">二、双击入口（都在 <code>D:\ai\vm\</code>）</h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>工具菜单.cmd</code></strong></td>
+<td>★ 唯一图形入口。1 命令行 / 2 起全部靶场 / 3 VulnClaw 网页 / 4 一键侦察 / 5 sqlmap / 6 说明书 / 7 版本清单 / 8 关虚拟机 / 0 退出</td>
+</tr>
+<tr>
+<td><code>进入Kali.cmd</code></td>
+<td>直接落在 <code>/opt/sectools</code>，工具全在 PATH</td>
+</tr>
+<tr>
+<td><code>启动全部靶场.cmd</code></td>
+<td>Juice Shop(3000) + DVWA(8081) + WebGoat(8082) + VulnClaw 靶场(8099)</td>
+</tr>
+<tr>
+<td><code>停止全部靶场.cmd</code></td>
+<td>停上面这些（容器保留，随时再起）</td>
+</tr>
+<tr>
+<td><code>启动VulnClaw.cmd</code> / <code>VulnClaw命令行.cmd</code></td>
+<td>VulnClaw 网页 <code>http://127.0.0.1:7788</code> / 对话模式（<code>vc</code>）</td>
+</tr>
+<tr>
+<td><code>拖文件到此分析.cmd</code></td>
+<td>把 exe/dll/apk 拖到图标上 → 虚拟机里的 REA 分析 → 报告写回原目录</td>
+</tr>
+<tr>
+<td><code>总说明书.html</code></td>
+<td>本文件（浏览器看，排版更好）</td>
+</tr>
+<tr>
+<td><code>卸载虚拟机.cmd</code></td>
+<td>删除整台虚拟机</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_2">三、虚拟机里装了什么</h2>
+<blockquote>
+<p>全部来自 Kali 官方仓库（apt）或官方发布页。版本都是实测输出。</p>
+</blockquote>
+<h3 id="31">3.1 侦察 / 信息收集</h3>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>版本</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nmap</td>
+<td>7.991</td>
+<td>端口与服务识别</td>
+</tr>
+<tr>
+<td>subfinder</td>
+<td>2.17.0</td>
+<td>被动子域名枚举</td>
+</tr>
+<tr>
+<td><strong>httpx-toolkit</strong></td>
+<td>1.9.0</td>
+<td>存活/指纹/标题。⚠️ 命令名是 <code>httpx-toolkit</code>，因为 <code>httpx</code> 是 Python 的同名库</td>
+</tr>
+<tr>
+<td>naabu</td>
+<td>2.7.0</td>
+<td>高速端口扫描</td>
+</tr>
+<tr>
+<td>katana</td>
+<td>1.8.0</td>
+<td>现代爬虫，能解析 JS 里的接口</td>
+</tr>
+<tr>
+<td>amass</td>
+<td>5.1.3</td>
+<td>资产测绘</td>
+</tr>
+<tr>
+<td>gau</td>
+<td>2.2.4</td>
+<td>拉 Wayback / CommonCrawl 历史 URL</td>
+</tr>
+<tr>
+<td>waybackurls</td>
+<td>v0.1.0</td>
+<td>同上，更轻</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32">3.2 漏洞扫描</h3>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>版本</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nuclei</td>
+<td>3.11.1</td>
+<td>模板化漏扫，<strong>模板 14727 个已预装</strong>在 <code>/root/nuclei-templates</code></td>
+</tr>
+<tr>
+<td>zaproxy</td>
+<td>2.17.1</td>
+<td>OWASP ZAP，图形界面（WSLg 直接显在 Windows 桌面）+ 无头模式</td>
+</tr>
+<tr>
+<td>nikto</td>
+<td>2.6.1</td>
+<td>经典配置检查（Perl 依赖已齐）</td>
+</tr>
+<tr>
+<td>wpscan</td>
+<td>4.2.1</td>
+<td>WordPress 专用（Ruby 已装，开箱可用）</td>
+</tr>
+<tr>
+<td>whatweb</td>
+<td>0.6.4</td>
+<td>指纹识别</td>
+</tr>
+<tr>
+<td>Metasploit</td>
+<td>6.5.12</td>
+<td>利用框架，PostgreSQL 18.7 已初始化（<code>db_status</code> = Connected）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="33">3.3 注入 / 利用</h3>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>版本</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sqlmap</td>
+<td>1.10.11</td>
+<td>SQL 注入</td>
+</tr>
+<tr>
+<td>ghauri</td>
+<td>1.4.3</td>
+<td>更现代的 SQLi（命令 <code>ghauri</code>）</td>
+</tr>
+<tr>
+<td>commix</td>
+<td>4.1</td>
+<td>命令注入</td>
+</tr>
+<tr>
+<td>XSStrike</td>
+<td>3.1.5</td>
+<td>XSS（上下文分析）</td>
+</tr>
+<tr>
+<td>dalfox</td>
+<td>3.3.0</td>
+<td>快的 XSS 扫描器</td>
+</tr>
+<tr>
+<td>SSRFmap</td>
+<td>源码版</td>
+<td><code>/opt/sectools/SSRFmap</code></td>
+</tr>
+<tr>
+<td>ysoserial</td>
+<td>0.0.6</td>
+<td>Java 反序列化（<code>/opt/sectools/ysoserial/ysoserial-all.jar</code>）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="34">3.4 目录 / 参数爆破</h3>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>版本</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ffuf</td>
+<td>2.3.0</td>
+<td>最快，目录/参数/虚主机都能打</td>
+</tr>
+<tr>
+<td>gobuster</td>
+<td>3.8.2</td>
+<td>稳健</td>
+</tr>
+<tr>
+<td>feroxbuster</td>
+<td>2.14.0</td>
+<td>Rust，自动递归</td>
+</tr>
+<tr>
+<td>dirsearch</td>
+<td>0.4.4</td>
+<td>国内最常用</td>
+</tr>
+<tr>
+<td>Arjun</td>
+<td>2.2.7</td>
+<td>找隐藏参数</td>
+</tr>
+<tr>
+<td>SecLists</td>
+<td>1.9 GB</td>
+<td><code>/usr/share/seclists/Discovery/Web-Content/…</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="35-optsectoolsvenv">3.5 爬虫 / 抓取（<code>/opt/sectools/venv</code>）</h3>
+<p>scrapy 2.20.0、trafilatura 2.4.0、curl_cffi 0.17.1、playwright 1.65.3（Chromium 已装）、selenium 4.54.0、undetected-chromedriver、requests / bs4 / lxml。</p>
+<h3 id="36-ai">3.6 逆向 / AI / 靶场引擎</h3>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REA</td>
+<td>6.8.0（<code>rea</code>）</td>
+</tr>
+<tr>
+<td>Ghidra</td>
+<td>12.1.4 在 <code>/opt/ghidra</code>，已绑给 REA（<code>rea providers</code> → <code>ghidra available</code>）</td>
+</tr>
+<tr>
+<td>VulnClaw</td>
+<td>0.4.1（<code>vc</code>），deepseek-flash 已配，前端已构建</td>
+</tr>
+<tr>
+<td>Docker</td>
+<td>28.5.2，已配国内镜像源</td>
+</tr>
+<tr>
+<td>vulhub</td>
+<td><code>/opt/sectools/vulhub</code>，按 CVE 目录 <code>docker compose up -d</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="37">3.7 虚拟机内预置命令</h3>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tool-list</code></td>
+<td>一屏看全部工具版本（菜单按 7 调的就是它）</td>
+</tr>
+<tr>
+<td><code>labs start｜stop｜status｜logs</code></td>
+<td>管理 Juice Shop / DVWA / WebGoat</td>
+</tr>
+<tr>
+<td><code>lab</code></td>
+<td>起 VulnClaw 自带靶场（8099）</td>
+</tr>
+<tr>
+<td><code>vc</code></td>
+<td>VulnClaw</td>
+</tr>
+<tr>
+<td><code>rea</code></td>
+<td>REA 逆向</td>
+</tr>
+<tr>
+<td><code>rea-file &lt;路径&gt; [deep]</code></td>
+<td>分析 Windows 上的文件并把报告写回原目录（桌面「拖文件到此分析」用的就是它）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_3">四、靶场全家桶（五个都能玩）</h2>
+<table>
+<thead>
+<tr>
+<th>靶场</th>
+<th>地址</th>
+<th>起法</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VulnClaw 自带</td>
+<td><a href="http://127.0.0.1:8099">http://127.0.0.1:8099</a></td>
+<td><code>lab</code> 或菜单按 2</td>
+<td>专配 sqlmap/XSS/目录扫描练习（SQLi/XSS/路径穿越/.git 泄露/备份文件/未授权 admin）</td>
+</tr>
+<tr>
+<td>OWASP Juice Shop</td>
+<td><a href="http://127.0.0.1:3000">http://127.0.0.1:3000</a></td>
+<td><code>labs start</code></td>
+<td>现代 SPA，100+ 漏洞，带排行榜</td>
+</tr>
+<tr>
+<td>DVWA</td>
+<td><a href="http://127.0.0.1:8081">http://127.0.0.1:8081</a></td>
+<td><code>labs start</code></td>
+<td>老牌 PHP 靶场，<code>admin/password</code>，先点 Create/Reset Database，难度调 Low</td>
+</tr>
+<tr>
+<td>WebGoat</td>
+<td><a href="http://127.0.0.1:8082/WebGoat/login">http://127.0.0.1:8082/WebGoat/login</a></td>
+<td><code>labs start</code></td>
+<td>教学型，一个 lesson 一个漏洞，<strong>必须带 <code>/WebGoat</code> 路径</strong></td>
+</tr>
+<tr>
+<td>vulhub（几百个真实 CVE）</td>
+<td>多为 <code>127.0.0.1:8080</code></td>
+<td><code>cd /opt/sectools/vulhub/&lt;分类&gt;/&lt;CVE&gt; &amp;&amp; docker compose up -d</code></td>
+<td>用完必须 <code>docker compose down</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">labs start      # 起三个 Docker 靶场
+labs status     # 状态 + 地址
+labs stop       # 停（容器保留）
+cd /opt/sectools/vulhub/tomcat/CVE-2017-12615 &amp;&amp; docker compose up -d
+docker compose down
+</code></pre>
+<blockquote>
+<p>Windows 侧实测：3000 / 8081 / 8082 / 8099 / 7788 全部可访问。
+所有靶场都<strong>只监听 127.0.0.1</strong>（容器也是 <code>-p 127.0.0.1:…</code>），不会对局域网/外网开放 —— 这些是故意留洞的应用，别暴露出去。</p>
+</blockquote>
+<hr />
+<h2 id="_4">五、每个工具的用法</h2>
+<blockquote>
+<p>在虚拟机里操作（菜单按 1 进入）。下面以 <code>T=http://127.0.0.1:8099</code> 为例。</p>
+</blockquote>
+<h3 id="51">5.1 侦察</h3>
+<pre><code class="language-bash">nmap -sV -sC -oA ~/out/scan 127.0.0.1
+nmap -p- --min-rate 2000 127.0.0.1
+
+subfinder -d example.com -all -o ~/out/subs.txt
+
+httpx-toolkit -l ~/out/subs.txt -status-code -title -tech-detect -o ~/out/live.txt
+httpx-toolkit -u $T -title -tech-detect -status-code -server
+
+naabu -host example.com -top-ports 1000 -o ~/out/ports.txt
+
+katana -u $T -d 3 -jc -o ~/out/urls.txt
+
+amass enum -d example.com -o ~/out/amass.txt
+
+gau example.com --threads 5 &gt; ~/out/gau.txt
+waybackurls example.com &gt; ~/out/wb.txt
+</code></pre>
+<h3 id="52">5.2 漏洞扫描</h3>
+<pre><code class="language-bash">nuclei -u $T -severity critical,high,medium -o ~/out/nuclei.txt
+nuclei -l ~/out/live.txt -tags cve,exposure,default-login -c 25
+nuclei -u $T -id CVE-2021-44228
+
+zaproxy                                                    # 图形界面
+zaproxy -cmd -quickurl $T -quickout ~/out/zap.html         # 无头快扫
+
+nikto -h $T -o ~/out/nikto.html -F html
+wpscan --url https://site --enumerate u,vp
+whatweb $T
+
+msfconsole
+  msf&gt; db_status            # 应显示 Connected
+  msf&gt; search smb
+  msf&gt; use 0
+  msf&gt; set RHOSTS 192.168.1.10
+  msf&gt; run
+</code></pre>
+<p>ZAP 当抓包代理：Options → Local Proxies（默认 8080）→ 浏览器代理指过去 → 装根证书
+（Options → Dynamic SSL Certificates → Save）→ History 里右键 Send to Repeater 改包重放。</p>
+<h3 id="53">5.3 注入 / 利用</h3>
+<pre><code class="language-bash"># SQL 注入：靶场登录接口（错误密码返回 401，必须加 --ignore-code=401）
+sqlmap -u &quot;$T/login?user=admin&amp;password=x&quot; --batch --ignore-code=401 --dbs
+sqlmap -u &quot;$T/login?user=admin&amp;password=x&quot; --batch --ignore-code=401 -T users --dump
+sqlmap -r req.txt --level 3 --risk 2 --batch
+
+ghauri -u &quot;$T/login?user=admin&amp;password=x&quot; --dbs
+commix -u &quot;$T/ping?ip=127.0.0.1&quot;
+
+xsstrike -u &quot;$T/search?q=1&quot;
+dalfox url &quot;$T/search?q=1&quot; --deep-domxss
+dalfox file ~/out/urls.txt -o ~/out/xss.txt
+
+cd /opt/sectools/SSRFmap &amp;&amp; /opt/sectools/venv/bin/python ssrfmap.py -r req.txt -p url -m readfiles
+
+java -jar /opt/sectools/ysoserial/ysoserial-all.jar
+java -jar /opt/sectools/ysoserial/ysoserial-all.jar CommonsCollections6 &quot;calc.exe&quot; &gt; p.bin
+</code></pre>
+<h3 id="54">5.4 目录 / 参数</h3>
+<pre><code class="language-bash">W=/usr/share/seclists/Discovery/Web-Content/common.txt
+W2=/usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt
+
+ffuf -u $T/FUZZ -w $W -mc 200,204,301,302,403 -c
+ffuf -u $T/FUZZ.php -w $W -mc 200 -c -t 100
+ffuf -u http://example.com -H &quot;Host: FUZZ.example.com&quot; -w subs.txt -fs 4242
+ffuf -u $T/login -X POST -d &quot;user=admin&amp;password=FUZZ&quot; -w passwords.txt -fc 200
+
+gobuster dir -u $T -w $W -x php,html,txt -t 50
+gobuster dns -d example.com -w subs.txt -i
+
+feroxbuster -u $T -w $W -x php -d 2 --smart
+
+dirsearch -u $T -e php,asp,zip,bak --exclude-status 403,404
+dirsearch -u $T -w $W2 -t 30 --recursive
+
+arjun -u &quot;$T/api/user&quot; --get
+arjun -u &quot;$T/api&quot; -m POST --json
+</code></pre>
+<p><code>ffuf</code> 技巧：目标对不存在的路径也回 200 时，用 <code>-fs &lt;假响应的字节数&gt;</code> 过滤噪声。</p>
+<h3 id="55">5.5 爬虫</h3>
+<pre><code class="language-bash">VP=/opt/sectools/venv/bin
+
+$VP/scrapy startproject demo &amp;&amp; cd demo
+$VP/scrapy genspider ex example.com
+$VP/scrapy crawl ex -O items.json
+
+$VP/trafilatura -u https://example.com/article
+$VP/trafilatura -i urls.txt -o out/ --with-metadata
+</code></pre>
+<pre><code class="language-python"># curl_cffi：伪装真实浏览器 TLS 指纹（过基础反爬的关键）
+from curl_cffi import requests
+r = requests.get(&quot;https://example.com&quot;, impersonate=&quot;chrome&quot;)
+
+# Playwright：处理 JS 渲染
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b = p.chromium.launch(headless=True)
+    pg = b.new_page(); pg.goto(&quot;https://example.com&quot;, wait_until=&quot;networkidle&quot;)
+    print(pg.title()); pg.screenshot(path=&quot;shot.png&quot;); b.close()
+
+# undetected-chromedriver：硬反爬
+import undetected_chromedriver as uc
+d = uc.Chrome(); d.get(&quot;https://example.com&quot;)
+</code></pre>
+<hr />
+<h2 id="_5">六、一条完整流水线（实测输出）</h2>
+<pre><code class="language-bash">T=http://127.0.0.1:8099
+O=~/out; mkdir -p $O
+
+httpx-toolkit -u $T -title -tech-detect -status-code -server
+ffuf -u $T/FUZZ -w /usr/share/seclists/Discovery/Web-Content/common.txt -mc 200,301,302,403 -c -o $O/dirs.json
+katana -u $T -d 2 -jc -silent -o $O/urls.txt
+nuclei -u $T -severity critical,high,medium -o $O/nuclei.txt
+sqlmap -u &quot;$T/login?user=admin&amp;password=x&quot; --batch --ignore-code=401 --dbs
+dalfox file $O/urls.txt -o $O/xss.txt
+arjun -u &quot;$T/api/user&quot; --get
+</code></pre>
+<p>2026-12-10 实跑结果：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>真实输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>httpx-toolkit</td>
+<td><code>http://127.0.0.1:8099 [200] [LabApp/1.0]</code></td>
+</tr>
+<tr>
+<td>ffuf</td>
+<td>命中 <code>.git/config</code>、<code>admin</code>、<code>search</code></td>
+</tr>
+<tr>
+<td>nuclei</td>
+<td><code>[mysql-dump] /backup.sql</code>、<code>[git-config] /.git/config</code></td>
+</tr>
+<tr>
+<td>sqlmap</td>
+<td><code>user</code> 参数可注入（boolean-blind / error-based / UNION），已 dump <code>users</code> 表</td>
+</tr>
+<tr>
+<td>结果</td>
+<td>都在 <code>/root/out/</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="vulnclawai">七、VulnClaw（AI 渗透助手）</h2>
+<pre><code class="language-bash">vc                          # 对话模式，直接说人话
+vc --help                   # 全部命令
+vc recon 127.0.0.1:8099     # 只做信息收集
+vc scan  127.0.0.1:8099     # 只做漏洞扫描
+vc run   127.0.0.1:8099     # 一键全流程
+vc web                      # 网页版（也可双击 启动VulnClaw.cmd）
+vc config list
+</code></pre>
+<ul>
+<li>网页版 <a href="http://127.0.0.1:7788">http://127.0.0.1:7788</a>：左侧 <code>Scan / History / Reports / Assets / Scope / Findings / Console</code>，
+  填 IP/Domain → 选 Quick/Standard/Deep/Loop → Start。</li>
+<li>当前配置 <code>deepseek</code> / <code>deepseek-flash</code>、<code>safety.permission_mode = full_access</code>。
+  <strong>打真实站点前</strong>先 <code>vc config set safety.permission_mode auto_review</code>——目标页面内容可能带提示注入，
+  <code>full_access</code> 下它会直接执行命令。</li>
+<li>源码 <code>/opt/sectools/VulnClaw</code>，配置 <code>/root/.vulnclaw/config.yaml</code>。</li>
+</ul>
+<hr />
+<h2 id="rea-ghidra">八、REA + Ghidra（逆向）</h2>
+<pre><code class="language-bash">rea --version                                    # 6.8.0
+rea providers                                    # ghidra = available
+rea inspect-artifact /mnt/d/test/a.exe --format md
+rea inspect-binary-layout /mnt/d/test/a.exe
+rea inspect-android-package /mnt/d/test/a.apk --format md
+rea analyze /mnt/d/test/a.exe                    # Ghidra 深度分析，首次 1-3 分钟
+rea decompile /mnt/d/test/a.exe --procedure main
+rea decompile-all /mnt/d/test/a.exe --output /opt/sectools/pseudo
+</code></pre>
+<ul>
+<li>Ghidra 用 <strong>12.1.4</strong>（<code>/opt/ghidra</code>）—— REA 只认 12.1.x，Kali 自带的 12.2 不认。</li>
+<li>环境变量已在 <code>/etc/profile.d/sectools.sh</code> 设好。</li>
+<li><strong>本机已经不再保留 REA</strong>（<code>D:\ai\rea</code>、<code>D:\ai\ghidra</code>、<code>D:\ai\jdk21</code> 全部删除，共省 1.5 GB）。要用两个入口：</li>
+<li>桌面 / <code>D:\ai\vm\拖文件到此分析.cmd</code>：把文件拖上去，<code>rea-file</code> 自动转成 <code>/mnt/...</code> 路径、跑分析、把 <code>&lt;文件名&gt;.rea报告.md</code> 写回文件所在目录。</li>
+<li><code>进入Kali.cmd</code> 里直接敲 <code>rea …</code>：深度分析加 <code>deep</code>，例如 <code>rea-file /mnt/d/样本.exe deep</code>（走 Ghidra 反编译，首次 1-5 分钟）。</li>
+</ul>
+<hr />
+<h2 id="windows">九、和 Windows 互传文件</h2>
+<table>
+<thead>
+<tr>
+<th>Windows</th>
+<th>虚拟机内</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>D:\</code></td>
+<td><code>/mnt/d</code></td>
+<td><code>rea inspect-artifact /mnt/d/Downloads/样本.exe</code></td>
+</tr>
+<tr>
+<td><code>C:\Users\<你的用户名>\Desktop</code></td>
+<td><code>/mnt/c/Users/<你的用户名>/Desktop</code></td>
+<td><code>cp 报告.md /mnt/c/Users/<你的用户名>/Desktop/</code></td>
+</tr>
+</tbody>
+</table>
+<p>反向浏览：资源管理器地址栏输入 <code>\\wsl$\kali-linux\opt\sectools</code>。</p>
+<hr />
+<h2 id="16-gb">十、资源占用与优化（16 GB 内存必看）</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>现在</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>虚拟机内存</td>
+<td>约 7.6 GB（WSL 默认拿一半）</td>
+</tr>
+<tr>
+<td>磁盘</td>
+<td>VHDX 约 19 GB（含 1.6 GB 镜像）</td>
+</tr>
+<tr>
+<td>冷启动到能用</td>
+<td>约 12 秒</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>用完就关：菜单按 8（<code>wsl --shutdown</code>），内存立刻还给 Windows。</li>
+<li>限制内存：<code>C:\Users\<你的用户名>\.wslconfig</code> 里写 <code>[wsl2]</code> 段 → <code>memory=6GB</code> / <code>processors=12</code>，改完 <code>wsl --shutdown</code>。</li>
+</ul>
+<blockquote>
+<p>⚠️ 你的 <code>.wslconfig</code> 有一行 <code>wsl2.autoMemoryReclaim</code> 被 WSL 2.7.1 判为未知键（启动时那句"键3未知"），
+正确写法是 <code>autoMemoryReclaim=gradual</code>。<strong>我没动你的文件。</strong></p>
+</blockquote>
+<hr />
+<h2 id="windows_1">十一、哪些能进虚拟机、哪些必须留在 Windows</h2>
+<table>
+<thead>
+<tr>
+<th>东西</th>
+<th>处理</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>渗透工具整套（原 <code>D:\SecTools</code>，4.9 G）</td>
+<td>🗑 <strong>已删除</strong>（内容是虚拟机的重复副本）</td>
+<td>二进制多、火绒盯着、体积大；虚拟机里是 apt 官方包，版本更新</td>
+</tr>
+<tr>
+<td>VulnClaw（原 <code>D:\ai\VulnClaw</code>）</td>
+<td>🗑 <strong>已删除</strong>（虚拟机里 vc 0.4.1 在跑）</td>
+<td>会常驻监听 7788/8099</td>
+</tr>
+<tr>
+<td>自带靶场</td>
+<td>✅ 虚拟机 <code>lab</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td>Juice Shop / DVWA / WebGoat / vulhub</td>
+<td>✅ 虚拟机 Docker</td>
+<td>原先要 Docker Desktop 常驻 1.6 G</td>
+</tr>
+<tr>
+<td>REA + Ghidra（原 <code>D:\ai\rea</code>、<code>D:\ai\ghidra</code>、<code>D:\ai\jdk21</code>）</td>
+<td>🗑 <strong>已删除</strong>，只在虚拟机里（<code>/opt/sectools</code> + <code>/opt/ghidra</code>）</td>
+<td>用桌面「拖文件到此分析」入口，本机零安装</td>
+</tr>
+<tr>
+<td>火绒</td>
+<td>❌ 留 Windows</td>
+<td>杀毒必须跑在宿主</td>
+</tr>
+<tr>
+<td>Clash Verge（TUN 代理）</td>
+<td>❌ 留 Windows</td>
+<td>系统级网络，虚拟机靠它出海</td>
+</tr>
+<tr>
+<td>Ollama</td>
+<td>❌ 留 Windows</td>
+<td>本地模型吃内存/显存，VM 里更慢</td>
+</tr>
+<tr>
+<td>Docker Desktop</td>
+<td>❌ 留 Windows（可闲置）</td>
+<td>靶场已改跑虚拟机内 Docker</td>
+</tr>
+<tr>
+<td>刷课/答题工具（fuckZHS / chaoxing / xzs）</td>
+<td>❌ 搬不了</td>
+<td>依赖 Windows 驱动 + 真机 HDC；动它会中断你正在用的流程，没碰</td>
+</tr>
+<tr>
+<td>MSI Center / 灯效 / 风扇</td>
+<td>❌ 绝对不能动</td>
+<td>你明确要求不许关</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_6">十二、我改了本机什么 + 怎么全部撤销</h2>
+<p><strong>本机现在多了什么（就这些）</strong></p>
+<ol>
+<li><code>D:\ai\vm\secvm\</code> —— 虚拟机磁盘 + 配置（约 19 GB）</li>
+<li>WSL 注册项 <code>kali-linux</code>（<code>HKCU\…\Lxss</code>，默认用户 root）</li>
+<li><code>D:\ai\vm\</code> 下的 8 个双击入口 + 说明书 + <code>scripts\</code>（可重放脚本源）</li>
+<li>桌面：<code>REA 逆向工具.lnk</code> 和 <code>VulnClaw\</code> 两个快捷方式改为指向虚拟机入口</li>
+</ol>
+<p><strong>本机少了什么（全是重复副本和它们的配套运行库）</strong></p>
+<table>
+<thead>
+<tr>
+<th>删掉</th>
+<th>大小</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>D:\SecTools</code></td>
+<td>4.9 GB</td>
+<td>虚拟机里全都有，还是 apt 官方包</td>
+</tr>
+<tr>
+<td><code>D:\ai\VulnClaw</code></td>
+<td>803 MB</td>
+<td>虚拟机里 vc 0.4.1 在跑</td>
+</tr>
+<tr>
+<td><code>D:\ai\rea</code></td>
+<td>272 MB</td>
+<td>虚拟机里 rea 6.8.0</td>
+</tr>
+<tr>
+<td><code>D:\ai\ghidra</code></td>
+<td>876 MB</td>
+<td>虚拟机里 <code>/opt/ghidra</code> 12.1.4</td>
+</tr>
+<tr>
+<td><code>D:\ai\jdk21</code></td>
+<td>330 MB</td>
+<td>只为本机 REA/Ghidra 装的</td>
+</tr>
+<tr>
+<td>用户环境变量 <code>JAVA_HOME</code> / <code>GHIDRA_INSTALL_DIR</code></td>
+<td>—</td>
+<td>指向已删目录，留着会让别的 Java 程序起不来，已清除（系统 java 1.8 不受影响）</td>
+</tr>
+</tbody>
+</table>
+<p>共释放约 <strong>7.2 GB</strong>（D 盘 131 G → 138 G 可用）。</p>
+<p><strong>没动</strong>：系统服务、驱动、PATH、你原有的 <code>Ubuntu-22.04</code>、<code>.wslconfig</code>、火绒设置，以及 <code>D:\ai</code> 下其他东西（Clash、Ollama、docker-envs、刷课工具、workbuddy…）。</p>
+<p><strong>撤销</strong></p>
+<table>
+<thead>
+<tr>
+<th>想撤什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只删虚拟机</td>
+<td>双击 <code>D:\ai\vm\卸载虚拟机.cmd</code>，再删 <code>D:\ai\vm</code> 目录</td>
+</tr>
+<tr>
+<td>想把虚拟机里的东西拿回本机</td>
+<td><code>wsl -d kali-linux -- bash -c "tar czf /mnt/d/sectools-backup.tgz -C /opt sectools ghidra"</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>本机副本已删，<code>收纳/还原本机工具.cmd</code> 这两个入口随之取消。</p>
+</blockquote>
+<hr />
+<h2 id="_7">十三、常见故障</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因 / 解决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>双击后一堆 <code>wsl: 检测到 localhost 代理…</code></td>
+<td>只是提示：Windows 代理不会自动带进虚拟机。直连能上网就无视；要代理则 <code>export https_proxy=http://&lt;Windows网关IP&gt;:7897</code></td>
+</tr>
+<tr>
+<td>浏览器打不开某个端口</td>
+<td>确认服务还活着；<code>wsl -d kali-linux -- bash -c "ss -lntp \| grep 3000"</code></td>
+</tr>
+<tr>
+<td><code>nuclei -update-templates</code> 拉不动</td>
+<td>本网络到 GitHub 不稳；<strong>模板已预装 14727 个</strong>。要更新：Windows 侧 <code>curl -L -o D:/nuclei.zip https://github.com/projectdiscovery/nuclei-templates/archive/refs/heads/main.zip</code>，虚拟机里 <code>unzip -o /mnt/d/nuclei.zip -d /tmp/nt &amp;&amp; rm -rf ~/nuclei-templates &amp;&amp; mv /tmp/nt/nuclei-templates-main ~/nuclei-templates</code></td>
+</tr>
+<tr>
+<td><code>docker pull</code> 慢/失败</td>
+<td>已配 daocloud + dockerproxy 镜像源；改 <code>/etc/docker/daemon.json</code> 后 <code>systemctl restart docker</code></td>
+</tr>
+<tr>
+<td><code>msfconsole</code> 数据库没连</td>
+<td><code>systemctl start postgresql</code>（已设自启）</td>
+</tr>
+<tr>
+<td>WebGoat 打开 404</td>
+<td>路径要带大小写：<code>http://127.0.0.1:8082/WebGoat/login</code></td>
+</tr>
+<tr>
+<td>虚拟机吃光 D 盘</td>
+<td><code>wsl --shutdown</code> 后 VHDX 自动收缩；<code>labs stop</code> + <code>docker system prune</code> 清镜像层</td>
+</tr>
+<tr>
+<td>想搬到另一台电脑</td>
+<td>拷贝 <code>ext4.vhdx</code>，目标机 <code>wsl --import kali-linux &lt;目标目录&gt; &lt;vhdx&gt; --vhd</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_8">十四、边界</h2>
+<ul>
+<li>虚拟机里是真工具、真流量，法律边界不变：只打本机靶场（3000/8081/8082/8099 和 vulhub 起的 CVE 环境）、自己买的云主机、CTF 平台、有书面授权的目标。</li>
+<li>学校教务、超星学习通、考试平台 —— 未经授权，动了就是违法；换环境不改变这一点。</li>
+<li>挖到真实站点的洞：走厂商 SRC / CNVD / 补天提交，停在"证明存在"，别继续取数据。</li>
+<li>虚拟机是 root 无密码实验环境，别往里放真实账号密码。</li>
+</ul></body></html>

@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# 版本清单（给 Windows 菜单调用，避免 cmd 里写复杂 bash）
+export PATH=/opt/sectools/venv/bin:/opt/sectools/go/bin:/usr/local/bin:$PATH
+printf '%-20s %s\n' "TOOL" "VERSION"
+printf '%-20s %s\n' "--------------------" "------------------------------"
+for c in nmap sqlmap ghauri commix nikto wpscan whatweb zaproxy msfconsole \
+         ffuf gobuster feroxbuster dirsearch arjun xsstrike dalfox nuclei subfinder \
+         httpx-toolkit naabu katana amass gau waybackurls rea vc; do
+  if command -v "$c" >/dev/null 2>&1; then
+    v=$(
+      case $c in
+        nmap) nmap --version | head -1 | awk '{print $3}' ;;
+        sqlmap) sqlmap --version 2>&1 | head -1 ;;
+        ghauri) ghauri --version 2>&1 | head -1 ;;
+        nikto) nikto -Version 2>&1 | head -1 ;;
+        wpscan) wpscan --version 2>&1 | grep -o 'Version [0-9.]*' | head -1 ;;
+        whatweb) whatweb --version 2>&1 | awk '{print $3}' ;;
+        zaproxy) echo "2.17.1 (GUI: 输入 zaproxy)" ;;
+        msfconsole) msfconsole --version 2>&1 | head -1 ;;
+        nuclei) nuclei -version 2>&1 | grep -o 'v[0-9.]*' | head -1 ;;
+        subfinder) subfinder -version 2>&1 | grep -o 'v[0-9.]*' | head -1 ;;
+        httpx-toolkit) echo "1.9.0" ;;
+        naabu) naabu -version 2>&1 | head -1 ;;
+        katana) katana -version 2>&1 | head -1 ;;
+        amass) amass -version 2>&1 | grep -oE 'v?[0-9]+\.[0-9]+\.[0-9]+' | tail -1 ;;
+        gau) gau --version 2>&1 | head -1 ;;
+        waybackurls) echo "v0.1.0" ;;
+        rea) rea --version 2>&1 | tail -1 ;;
+        vc) vc --version 2>&1 | tail -1 ;;
+        ffuf) ffuf -V 2>&1 | awk '{print $3}' ;;
+        gobuster) gobuster --version 2>&1 | head -1 ;;
+        feroxbuster) feroxbuster --version 2>&1 | awk '{print $2}' ;;
+        dirsearch) dirsearch --version 2>&1 | head -1 ;;
+        arjun) echo "2.2.7" ;;
+        xsstrike) echo "3.1.5" ;;
+        dalfox) echo "3.3.0" ;;
+        *) echo "installed" ;;
+      esac
+    )
+    printf '%-20s %s\n' "$c" "${v:-installed}"
+  else
+    printf '%-20s %s\n' "$c" "MISSING"
+  fi
+done
+echo
+echo "Wordlists: $(du -sh /usr/share/seclists 2>/dev/null | cut -f1)  nuclei templates: $(find /root/nuclei-templates -name '*.yaml' 2>/dev/null | wc -l) 个"
+echo "VulnClaw: /opt/sectools/VulnClaw   REA: $(command -v rea)   Ghidra: /opt/ghidra"

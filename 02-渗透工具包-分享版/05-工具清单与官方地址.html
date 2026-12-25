@@ -1,0 +1,342 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>05-工具清单与官方地址</title><style>
+body{max-width:980px;margin:0 auto;padding:32px 24px 80px;font-family:"Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;line-height:1.75;color:#1f2430;background:#fff}
+h1{border-bottom:3px solid #1f6feb;padding-bottom:10px;font-size:27px}
+h2{margin-top:36px;border-bottom:1px solid #e3e8f0;padding-bottom:6px;color:#16305e}
+h3{margin-top:24px;color:#22508f}
+code{background:#f3f5f9;border-radius:4px;padding:1px 5px;font-family:Consolas,monospace;font-size:.92em;color:#b3315c}
+pre{background:#1f2430;color:#dfe6f2;padding:14px 16px;border-radius:8px;overflow-x:auto;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.95em}
+th,td{border:1px solid #dbe2ec;padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#f1f5fb} tr:nth-child(even) td{background:#fafcff}
+blockquote{border-left:4px solid #1f6feb;margin:14px 0;padding:6px 16px;background:#f5f8ff;color:#334}
+a{color:#1f6feb} hr{border:none;border-top:1px solid #e3e8f0;margin:28px 0}
+</style></head><body><h1 id="_1">工具清单与官方地址</h1>
+<blockquote>
+<p>版本号是原环境实测输出（Kali Rolling / WSL2 / 2026-12）。</p>
+</blockquote>
+<h2 id="_2">侦察</h2>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>版本</th>
+<th>官方地址</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nmap</td>
+<td>7.991</td>
+<td>https://nmap.org</td>
+<td>端口/服务识别</td>
+</tr>
+<tr>
+<td>subfinder</td>
+<td>2.17.0</td>
+<td>https://github.com/projectdiscovery/subfinder</td>
+<td>被动子域名</td>
+</tr>
+<tr>
+<td>httpx</td>
+<td>1.9.0</td>
+<td>https://github.com/projectdiscovery/httpx</td>
+<td>Kali 里命令名常是 <code>httpx-toolkit</code>（避开 Python 的 httpx 库）</td>
+</tr>
+<tr>
+<td>naabu</td>
+<td>2.7.0</td>
+<td>https://github.com/projectdiscovery/naabu</td>
+<td>快速端口</td>
+</tr>
+<tr>
+<td>katana</td>
+<td>1.8.0</td>
+<td>https://github.com/projectdiscovery/katana</td>
+<td>爬虫，能抓 JS 接口</td>
+</tr>
+<tr>
+<td>amass</td>
+<td>5.1.3</td>
+<td>https://github.com/owasp-amass/amass</td>
+<td>资产测绘</td>
+</tr>
+<tr>
+<td>gau</td>
+<td>2.2.4</td>
+<td>https://github.com/lc/gau</td>
+<td>历史 URL</td>
+</tr>
+<tr>
+<td>waybackurls</td>
+<td>v0.1.0</td>
+<td>https://github.com/tomnomnom/waybackurls</td>
+<td>同上，更轻</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">漏洞扫描</h2>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>版本</th>
+<th>官方地址</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nuclei</td>
+<td>3.11.1</td>
+<td>https://github.com/projectdiscovery/nuclei</td>
+<td>模板库 https://github.com/projectdiscovery/nuclei-templates</td>
+</tr>
+<tr>
+<td>OWASP ZAP</td>
+<td>2.17.1</td>
+<td>https://github.com/zaproxy/zaproxy</td>
+<td>图形 + 无头，也能当抓包代理</td>
+</tr>
+<tr>
+<td>nikto</td>
+<td>2.6.1</td>
+<td>https://github.com/sullo/nikto</td>
+<td>需要 Perl <code>XML::Writer</code></td>
+</tr>
+<tr>
+<td>wpscan</td>
+<td>4.2.1</td>
+<td>https://github.com/wpscanteam/wpscan</td>
+<td>WordPress 专用，需要 Ruby</td>
+</tr>
+<tr>
+<td>whatweb</td>
+<td>0.6.4</td>
+<td>https://github.com/urbanadventurer/WhatWeb</td>
+<td>指纹</td>
+</tr>
+<tr>
+<td>Metasploit</td>
+<td>6.5.12</td>
+<td>https://github.com/rapid7/metasploit-framework</td>
+<td>需 PostgreSQL</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_4">注入 / 利用</h2>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>版本</th>
+<th>官方地址</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sqlmap</td>
+<td>1.10.11</td>
+<td>https://github.com/sqlmapproject/sqlmap</td>
+<td>错误密码返回 401 时要 <code>--ignore-code=401</code></td>
+</tr>
+<tr>
+<td>ghauri</td>
+<td>1.4.3</td>
+<td>https://github.com/r0oth3x49/ghauri</td>
+<td>更快的 SQLi</td>
+</tr>
+<tr>
+<td>commix</td>
+<td>4.1</td>
+<td>https://github.com/commixproject/commix</td>
+<td>命令注入</td>
+</tr>
+<tr>
+<td>XSStrike</td>
+<td>3.1.5</td>
+<td>https://github.com/s0md3v/XSStrike</td>
+<td>上下文分析式 XSS</td>
+</tr>
+<tr>
+<td>dalfox</td>
+<td>3.3.0</td>
+<td>https://github.com/hahwul/dalfox</td>
+<td>快的 XSS 扫描</td>
+</tr>
+<tr>
+<td>SSRFmap</td>
+<td>源码</td>
+<td>https://github.com/swisskyrepo/SSRFmap</td>
+<td>需 requests</td>
+</tr>
+<tr>
+<td>ysoserial</td>
+<td>0.0.6</td>
+<td>https://github.com/frohoff/ysoserial</td>
+<td>Java 反序列化 payload</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_5">目录 / 参数爆破</h2>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>版本</th>
+<th>官方地址</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ffuf</td>
+<td>2.3.0</td>
+<td>https://github.com/ffuf/ffuf</td>
+<td>最快</td>
+</tr>
+<tr>
+<td>gobuster</td>
+<td>3.8.2</td>
+<td>https://github.com/OJ/gobuster</td>
+<td>稳定</td>
+</tr>
+<tr>
+<td>feroxbuster</td>
+<td>2.14.0</td>
+<td>https://github.com/epi052/feroxbuster</td>
+<td>Rust，自动递归</td>
+</tr>
+<tr>
+<td>dirsearch</td>
+<td>0.4.4</td>
+<td>https://github.com/maurosoria/dirsearch</td>
+<td>国内常用</td>
+</tr>
+<tr>
+<td>Arjun</td>
+<td>2.2.7</td>
+<td>https://github.com/s0md3v/Arjun</td>
+<td>隐藏参数</td>
+</tr>
+<tr>
+<td>SecLists</td>
+<td>1.9 GB</td>
+<td>https://github.com/danielmiessler/SecLists</td>
+<td>字典总集</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_6">爬虫 / 抓取</h2>
+<table>
+<thead>
+<tr>
+<th>库</th>
+<th>版本</th>
+<th>地址</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scrapy</td>
+<td>2.20.0</td>
+<td>https://github.com/scrapy/scrapy</td>
+<td>工程化爬虫</td>
+</tr>
+<tr>
+<td>trafilatura</td>
+<td>2.4.0</td>
+<td>https://github.com/adbar/trafilatura</td>
+<td>正文提取</td>
+</tr>
+<tr>
+<td>curl_cffi</td>
+<td>0.17.1</td>
+<td>https://github.com/lexiforest/curl_cffi</td>
+<td>伪装浏览器 TLS 指纹</td>
+</tr>
+<tr>
+<td>Playwright</td>
+<td>1.65.3</td>
+<td>https://github.com/microsoft/playwright</td>
+<td>JS 渲染、截图</td>
+</tr>
+<tr>
+<td>Selenium</td>
+<td>4.54.0</td>
+<td>https://github.com/SeleniumHQ/selenium</td>
+<td>老牌自动化</td>
+</tr>
+<tr>
+<td>undetected-chromedriver</td>
+<td>—</td>
+<td>https://github.com/ultrafunkamsterdam/undetected-chromedriver</td>
+<td>硬反爬</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_7">逆向 / 靶场</h2>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>版本</th>
+<th>地址</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REA</td>
+<td>6.8.0</td>
+<td><code>npm i -g rea-agents</code></td>
+<td>逆向代理；深度反编译需 Ghidra</td>
+</tr>
+<tr>
+<td>Ghidra</td>
+<td>12.1.4</td>
+<td>https://github.com/NationalSecurityAgency/ghidra</td>
+<td>REA 只认 12.1.x</td>
+</tr>
+<tr>
+<td>JDK</td>
+<td>21</td>
+<td>https://github.com/adoptium/temurin21-binaries</td>
+<td>Ghidra 需要</td>
+</tr>
+<tr>
+<td>vulhub</td>
+<td>—</td>
+<td>https://github.com/vulhub/vulhub</td>
+<td>334 个真实 CVE 环境，<code>docker compose up -d</code></td>
+</tr>
+<tr>
+<td>Juice Shop</td>
+<td>latest</td>
+<td>https://github.com/juice-shop/juice-shop</td>
+<td>现代 SPA 靶场</td>
+</tr>
+<tr>
+<td>DVWA</td>
+<td>latest</td>
+<td>https://github.com/digininja/DVWA</td>
+<td>PHP 靶场</td>
+</tr>
+<tr>
+<td>WebGoat</td>
+<td>latest</td>
+<td>https://github.com/WebGoat/WebGoat</td>
+<td>教学靶场</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_8">国内下载技巧</h2>
+<ul>
+<li>GitHub release 下不动：<code>https://gh-proxy.com/https://github.com/&lt;user&gt;/&lt;repo&gt;/releases/download/...</code></li>
+<li>pip：<code>-i https://pypi.tuna.tsinghua.edu.cn/simple</code></li>
+<li>Docker 镜像：<code>docker.m.daocloud.io</code>、<code>dockerproxy.net</code>（先 <code>docker pull</code> 再 <code>docker tag</code> 回原名）</li>
+<li>nuclei 模板：直接下 <code>nuclei-templates/archive/refs/heads/main.zip</code>，别用 <code>-update-templates</code>（WSL 下常静默失败）</li>
+</ul></body></html>

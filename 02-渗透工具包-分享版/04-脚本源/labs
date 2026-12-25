@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# 靶场全家桶管理：labs start | stop | status | logs
+set -u
+case "${1:-status}" in
+  start)
+    systemctl is-active --quiet docker || { systemctl start docker; sleep 5; }
+    /usr/bin/docker ps -a --format '{{.Names}}' | grep -qx juice || \
+      /usr/bin/docker run -d --name juice -p 127.0.0.1:3000:3000 --restart unless-stopped bkimminich/juice-shop:latest >/dev/null
+    /usr/bin/docker ps -a --format '{{.Names}}' | grep -qx dvwa || \
+      /usr/bin/docker run -d --name dvwa -p 127.0.0.1:8081:80 --restart unless-stopped vulnerables/web-dvwa:latest >/dev/null
+    /usr/bin/docker ps -a --format '{{.Names}}' | grep -qx webgoat || \
+      /usr/bin/docker run -d --name webgoat -p 127.0.0.1:8082:8080 --restart unless-stopped webgoat/webgoat:latest >/dev/null
+    /usr/bin/docker start juice dvwa webgoat >/dev/null 2>&1
+    sleep 6
+    echo "Labs started:"
+    labs status
+    ;;
+  stop)
+    /usr/bin/docker stop juice dvwa webgoat >/dev/null 2>&1
+    echo "Docker labs stopped (containers kept; run: labs start)"
+    ;;
+  status)
+    printf '%-10s %-10s %-24s %s\n' NAME STATE PORT URL
+    for c in juice:3000 dvwa:8081 webgoat:8082; do
+      n=${c%%:*}; p=${c##*:}
+      st=$(/usr/bin/docker inspect -f '{{.State.Status}}' "$n" 2>/dev/null || echo "missing")
+      printf '%-10s %-10s %-24s %s\n' "$n" "$st" "127.0.0.1:$p" "http://127.0.0.1:$p"
+    done
+    echo
+    echo "Lab (non-docker): lab -> http://127.0.0.1:8099"
+    echo "vulhub: cd /opt/sectools/vulhub/<cat>/<CVE> && docker compose up -d"
+    ;;
+  logs)
+    /usr/bin/docker logs --tail 20 "${2:-juice}"
+    ;;
+  *)
+    echo "usage: labs start|stop|status|logs [name]"
+    ;;
+esac
